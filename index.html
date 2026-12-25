@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#B0251E">
+<title>三会一课记录本</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23B0251E'/%3E%3Ctext x='32' y='45' font-size='30' font-family='serif' font-weight='bold' fill='%23fff' text-anchor='middle'%3E会%3C/text%3E%3C/svg%3E">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js" defer></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{background:#F4F4F6;color:#1A1A1A;font:400 16px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+     padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.wrap{max-width:760px;margin:0 auto}
+button{font-family:inherit}
+
+/* 顶部 */
+header{background:#B0251E;color:#fff;padding:18px 16px 16px}
+header h1{font-size:19px;font-weight:600;margin:0;letter-spacing:.5px;display:flex;align-items:center;gap:8px}
+header h1 .ico{font-size:20px}
+header .sub{font-size:12.5px;opacity:.85;margin-top:5px}
+
+/* 列表 */
+main{padding:14px 12px 0}
+.card{background:#fff;border-radius:14px;padding:14px;margin-bottom:11px;border:1px solid #EFEFF2;cursor:pointer;transition:transform .06s}
+.card:active{transform:scale(.99)}
+.card .row1{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.card .tt{font-size:16px;font-weight:600;line-height:1.4;margin:0;flex:1;min-width:0}
+.card .bdg{flex:0 0 auto;font-size:12px;padding:3px 10px;border-radius:11px;white-space:nowrap;color:#B0251E;background:#FBE8E6;border:1px solid #F3CFCB}
+.card .meta{font-size:13px;color:#7A7A7E;margin:7px 0 0;line-height:1.6}
+.card .meta b{color:#3A3A3E;font-weight:500}
+.empty{text-align:center;color:#9A9A9E;font-size:14px;padding:60px 20px;line-height:1.9}
+
+/* 按钮 */
+.fab{position:fixed;right:18px;bottom:calc(22px + env(safe-area-inset-bottom));width:56px;height:56px;border-radius:50%;
+  background:#B0251E;color:#fff;font-size:30px;line-height:1;border:0;box-shadow:0 6px 18px rgba(176,37,30,.35);z-index:30}
+.fab:active{opacity:.8}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:42px;padding:0 16px;border-radius:10px;
+  font-size:15px;border:1px solid #DCDCE2;background:#fff;color:#3A3A3E;cursor:pointer}
+.btn.primary{background:#B0251E;border-color:#B0251E;color:#fff;font-weight:500}
+.btn.ghost{background:#fff;border-color:#B0251E;color:#B0251E}
+.btn:active{opacity:.75}
+.btn:disabled{opacity:.5;cursor:default}
+
+/* 编辑器 */
+#editor{display:none}
+#editor.on{display:block}
+.ed-head{position:sticky;top:0;z-index:12;background:#fff;border-bottom:1px solid #EDEDF0;display:flex;align-items:center;gap:10px;padding:10px 12px}
+.ed-head .back{width:34px;height:34px;border-radius:50%;border:0;background:#F2F2F4;font-size:18px;color:#3A3A3E;cursor:pointer;flex:0 0 auto}
+.ed-head .t{flex:1;font-size:16px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ed-head .del{flex:0 0 auto;font-size:13px;color:#B0251E;border:0;background:none;cursor:pointer}
+.sec{background:#fff;border-radius:14px;padding:15px 14px;margin:11px 12px;border:1px solid #EFEFF2}
+.sec h2{font-size:14px;font-weight:600;margin:0 0 12px;color:#B0251E;display:flex;align-items:center;gap:6px}
+.sec h2 .bar{width:4px;height:14px;background:#B0251E;border-radius:2px;display:inline-block}
+
+/* 表单 */
+.fld{margin-bottom:12px}
+.fld:last-child{margin-bottom:0}
+.fld label{display:block;font-size:13px;color:#7A7A7E;margin-bottom:6px}
+.fld input[type=text],.fld input[type=date],.fld input[type=time],.fld select,.fld textarea{
+  width:100%;font-size:16px;padding:10px 12px;border:1px solid #E3E3E6;border-radius:10px;background:#F7F7F9;outline:none;
+  font-family:inherit;-webkit-appearance:none}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:#B0251E;background:#fff}
+.fld textarea{resize:vertical;min-height:70px;line-height:1.6}
+.fld .row2{display:flex;gap:10px}
+.fld .row2>*{flex:1}
+.typegrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.typeopt{border:1px solid #E3E3E6;border-radius:10px;padding:11px 10px;text-align:center;font-size:15px;cursor:pointer;background:#fff;color:#3A3A3E}
+.typeopt.on{border-color:#B0251E;background:#FBE8E6;color:#B0251E;font-weight:600}
+
+/* 勾选列表（参会人员 / 议题共用） */
+.plist{margin-top:12px;border:1px solid #EDEDF0;border-radius:10px;overflow:hidden}
+.pitem{display:flex;align-items:center;gap:10px;padding:9px 11px;border-bottom:1px solid #F2F2F4}
+.pitem:last-child{border-bottom:0}
+.pitem input[type=checkbox]{width:18px;height:18px;flex:0 0 auto;accent-color:#B0251E}
+.pitem .nm{flex:1;min-width:0;font-size:15px;word-break:break-all}
+.pitem .nm.abs{color:#9A9A9E;text-decoration:line-through}
+.pitem .leave{font-size:12px;color:#8A6D0F;white-space:nowrap;cursor:pointer;flex:0 0 auto}
+.pitem .leave input{vertical-align:-2px;accent-color:#B0251E}
+.pitem .x{flex:0 0 auto;width:26px;height:26px;border:0;border-radius:50%;background:#F2F2F4;color:#8A8A8E;font-size:15px;cursor:pointer}
+.pitem .rs{flex:0 0 120px;font-size:13px;padding:6px 8px;border:1px solid #E3E3E6;border-radius:8px;background:#F7F7F9;outline:none}
+.adder{display:flex;gap:8px;margin-top:10px}
+.adder input{flex:1;font-size:15px;padding:10px 12px;border:1px solid #E3E3E6;border-radius:10px;background:#F7F7F9;outline:none}
+.adder input:focus{border-color:#B0251E;background:#fff}
+.hint{font-size:12px;color:#9A9A9E;margin-top:8px;line-height:1.6}
+.hint b{color:#B0251E}
+.statline{font-size:13px;color:#3A3A3E;margin-top:10px;line-height:1.7}
+.statline b{color:#B0251E;font-weight:600}
+
+/* 发言人 */
+.spk{border:1px solid #EDEDF0;border-radius:10px;padding:10px;margin-bottom:10px}
+.spk .spk-top{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.spk .num{flex:0 0 auto;width:24px;height:24px;border-radius:50%;background:#B0251E;color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}
+.spk .spk-name{font-size:15px;font-weight:600;color:#8C1D17}
+.spk textarea{width:100%;font-size:14px;padding:9px 10px;border:1px solid #E3E3E6;border-radius:8px;background:#F7F7F9;outline:none;resize:vertical;min-height:58px;line-height:1.6}
+
+/* 预览 */
+.preview{background:#fff;border-radius:14px;margin:11px 12px;padding:14px;border:1px solid #EFEFF2;overflow-x:auto}
+.preview h2{font-size:14px;font-weight:600;margin:0 0 12px;color:#B0251E;display:flex;align-items:center;gap:6px}
+.preview h2 .bar{width:4px;height:14px;background:#B0251E;border-radius:2px;display:inline-block}
+.exportbar{position:sticky;bottom:0;background:#fff;border-top:1px solid #EDEDF0;padding:11px 12px calc(11px + env(safe-area-inset-bottom));display:flex;gap:10px;z-index:12}
+.exportbar .btn{flex:1;height:46px}
+
+/* 导出表格（三会一课记录本 模板，对齐 Word 原版：宋体 / 黑边框 / 白底 / 加粗表头） */
+/* 用 separate+spacing0 并给每个 td 完整边框，保证分页后每一页边框都闭合 */
+.doc-table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;background:#fff;color:#000}
+.doc-table td{border:0.5pt solid #000;padding:4pt 6pt;font-size:14pt;font-family:"宋体",SimSun,serif;vertical-align:middle;line-height:1.7;word-break:break-all}
+.doc-table tr{page-break-inside:avoid;break-inside:avoid}
+.doc-table td.lbl{text-align:center;font-weight:bold}
+.doc-table td.center{text-align:center}
+.doc-table .rectype{font-size:16pt}
+.doc-table .rectype .on{font-weight:bold}
+.doc-table .cndhdr{text-align:center;font-weight:bold;font-size:12pt}
+.doc-table td.topiccell{vertical-align:top;min-height:70pt}
+.doc-table .cnt{vertical-align:top;font-size:12pt;line-height:1.9}
+.doc-table .tail{font-size:11pt;color:#333}
+.rec-block{margin-bottom:6px}
+.rec-name{font-weight:bold}
+.rec-body{white-space:pre-wrap}
+.rec-summary{border-bottom:0.5pt dashed #999;padding-bottom:8px;margin-bottom:10px;white-space:pre-wrap}
+.rec-grouptopic{margin-bottom:8px}
+.rec-sign{text-align:left;margin-top:6px;font-weight:bold}
+.rec-sign .sign-space{letter-spacing:2px}
+
+/* 小组导入 */
+.groupcard{border:1px solid #EDEDF0;border-radius:10px;margin-top:10px;overflow:hidden}
+.ghead{display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:14px;font-weight:600;color:#3A3A3E;cursor:pointer;background:#FAFAFC}
+.ghead .gcnt{font-size:12px;color:#9A9A9E;font-weight:400}
+.ghead .garrow{margin-left:auto;color:#9A9A9E}
+.gbody{padding:4px 8px 10px;background:#fff}
+.gbar{display:flex;gap:8px;padding:8px 4px 4px}
+.gbar .btn{height:34px;font-size:13px;padding:0 12px}
+
+/* 人员多行（缺席原因） */
+.pitem-multi{display:block}
+.pitem-row{display:flex;align-items:center;gap:10px}
+.leave-row{display:flex;align-items:center;flex-wrap:wrap;gap:10px;padding:5px 0 2px 28px;font-size:13px;color:#7A7A7E}
+.leave-row .lchk{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:#3A3A3E;cursor:pointer;white-space:nowrap}
+.leave-row .lchk input{accent-color:#B0251E;margin:0}
+.leave-row .rs{flex:1;min-width:130px;font-size:13px;padding:6px 8px;border:1px solid #E3E3E6;border-radius:8px;background:#F7F7F9;outline:none}
+
+/* 打印区：屏幕隐藏，打印时只显示它 */
+#print-area{display:none}
+@page{size:A4 portrait;margin:14mm}
+@media print{
+  #home, #editor, .fab, .toast, .exportbar{display:none !important}
+  #print-area{display:block !important}
+  body{background:#fff !important;padding:0 !important}
+}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:88px;transform:translate(-50%,10px);background:rgba(0,0,0,.82);color:#fff;
+  font-size:14px;padding:9px 16px;border-radius:20px;opacity:0;transition:.2s;z-index:40;pointer-events:none;max-width:80vw}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (min-width:600px){
+  .typegrid{grid-template-columns:1fr 1fr 1fr 1fr}
+  #editor .sec,#editor .preview{margin-left:auto;margin-right:auto;max-width:760px}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ 首页 ============ -->
+<div class="wrap" id="home">
+  <header>
+    <h1><span class="ico">📋</span>三会一课记录本</h1>
+    <div class="sub" id="sub"></div>
+  </header>
+  <main id="list"></main>
+</div>
+<button class="fab" id="fab" title="添加会议">＋</button>
+
+<!-- ============ 编辑器 ============ -->
+<div id="editor">
+  <div class="ed-head">
+    <button class="back" id="back">‹</button>
+    <div class="t" id="ed-title">会议记录</div>
+    <button class="del" id="del">删除</button>
+  </div>
+
+  <div class="sec">
+    <h2><span class="bar"></span>会议类型</h2>
+    <div class="typegrid" id="typegrid"></div>
+  </div>
+
+  <div class="sec">
+    <h2><span class="bar"></span>时间与地点</h2>
+    <div class="fld">
+      <label>会议日期</label>
+      <input type="date" id="f-date" onchange="setField('date',this.value)">
+      <div class="hint" id="date-range-hint"></div>
+    </div>
+    <div class="fld">
+      <label>会议地点（可选 1104 / 1115 / 1211，或手动输入）</label>
+      <div class="typegrid" id="locgrid"></div>
+      <input type="text" id="f-loc" placeholder="请输入地点" style="display:none;margin-top:8px" oninput="setLocationManual(this.value)">
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2><span class="bar"></span>主持人与记录人</h2>
+    <div class="fld">
+      <label>主持人</label>
+      <input type="text" id="f-host" placeholder="请输入主持人姓名" oninput="setField('host',this.value)">
+    </div>
+    <div class="fld">
+      <label>记录人</label>
+      <input type="text" id="f-recorder" placeholder="请输入记录人姓名" oninput="setField('recorder',this.value)">
+    </div>
+    <div class="fld">
+      <label>列席人员（手动输入，多个用顿号或逗号分隔）</label>
+      <input type="text" id="f-liexi" placeholder="如：王五、赵六" oninput="setField('liexi',this.value)">
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2><span class="bar"></span>参会人员</h2>
+    <div class="row2" style="display:flex;gap:8px">
+      <button class="btn" style="flex:1" onclick="document.getElementById('xlsx').click()">📥 导入 Excel 名单</button>
+      <input type="file" id="xlsx" accept=".xlsx,.xls,.csv" style="display:none" onchange="importExcel(this.files[0]);this.value=''">
+    </div>
+    <div class="adder">
+      <input type="text" id="pname" placeholder="批量添加姓名（顿号/逗号/空格/换行分隔），回车确认" onkeydown="if(event.key==='Enter'){addPerson()}">
+      <button class="btn primary" onclick="addPerson()">添加</button>
+    </div>
+    <div class="hint" style="margin-top:8px">或按党支部小组勾选导入：</div>
+    <div id="grouplist"></div>
+    <div class="statline" id="stats"></div>
+    <div class="plist" id="plist"></div>
+    <div class="hint">✔ 勾选 = 参会人员；取消勾选 = 自动归入<b>缺席人员</b>，可勾选请假原因（会议冲突 / 课程冲突）或填写其它原因。</div>
+  </div>
+
+  <div class="sec">
+    <h2><span class="bar"></span>会议议题</h2>
+    <div class="row2" style="display:flex;gap:8px">
+      <button class="btn" style="flex:1" onclick="document.getElementById('agendafile').click()">📄 上传文档提取议题与时间</button>
+      <input type="file" id="agendafile" accept=".txt,.md,.docx,.doc" style="display:none" onchange="uploadAgenda(this.files[0]);this.value=''">
+    </div>
+    <div class="adder">
+      <input type="text" id="aname" placeholder="手动添加议题，回车确认" onkeydown="if(event.key==='Enter'){addAgenda()}">
+      <button class="btn primary" onclick="addAgenda()">添加</button>
+    </div>
+    <div class="statline" id="agenda-stat"></div>
+    <div class="plist" id="agendalist"></div>
+    <div class="hint">勾选 = 本次会议<b>实际进行</b>的议题，未勾选的不计入输出表格。</div>
+  </div>
+
+  <div class="sec">
+    <h2><span class="bar"></span>小组议题</h2>
+    <div class="row2" style="display:flex;gap:8px">
+      <button class="btn" style="flex:1" onclick="document.getElementById('groupagendafile').click()">📄 上传文档提取小组议题</button>
+      <input type="file" id="groupagendafile" accept=".txt,.md,.docx,.doc" style="display:none" onchange="uploadGroupAgenda(this.files[0]);this.value=''">
+    </div>
+    <div class="adder">
+      <input type="text" id="ganame" placeholder="手动添加小组议题，回车确认" onkeydown="if(event.key==='Enter'){addGroupAgenda()}">
+      <button class="btn primary" onclick="addGroupAgenda()">添加</button>
+    </div>
+    <div class="statline" id="groupagenda-stat"></div>
+    <div class="plist" id="groupagendalist"></div>
+    <div class="hint">勾选 = 在<b>内容记录</b>中显示的小组议题（位于随机成员感受之前）。</div>
+  </div>
+
+  <div class="sec">
+    <h2><span class="bar"></span>内容记录</h2>
+    <div class="fld">
+      <label>会议主要内容（可选，将放在内容记录开头）</label>
+      <textarea id="f-summary" placeholder="填写会议整体议程、讨论过程与决议等……" oninput="setField('summary',this.value)"></textarea>
+    </div>
+    <div class="fld">
+      <label>发言记录（从参会人员中随机抽取 6 人自动生成，可编辑）</label>
+      <button class="btn primary" style="width:100%" onclick="generateSpeakers()">🎲 随机生成 6 人内容记录</button>
+      <div id="spklist" style="margin-top:10px"></div>
+    </div>
+  </div>
+
+  <div class="preview">
+    <h2><span class="bar"></span>表格预览（三会一课记录本）</h2>
+    <div id="preview"></div>
+  </div>
+
+  <div class="exportbar">
+    <button class="btn primary" onclick="exportPDF()">导出 PDF</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div id="print-area"></div>
+
+<script>
+/* ================= 数据 ================= */
+var TYPES = ['支部党员大会','支部委员会','党小组会','党课'];
+var LOCATIONS = ['1104','1115','1211'];
+var STORE_KEY = 'sanhuiyike_meetings_v2';
+var GROUPS = [
+  {name:'人工智能系党支部', members:['罗靖','刘瑾','蔡磊','苏浩楠','傅博','金海燕','李秀秀','李晓花','赵什陆','王泉']},
+  {name:'教工联合党支部', members:['田召','梁琨','常婉纶','安洋','韩智','胡瑞洁','夏辉','李晓强','苏一','柳宇','屈小娥','张淑娟','姬建新','王亮','蔡欣华']}
+];
+var LEAVE_REASONS = ['会议冲突','课程冲突'];
+
+/* ===== 云端同步配置（Supabase，免费）=====
+   在 supabase.com 建好项目后，把下面两行换成你自己的值。
+   不填则只用本地存储（设备间不互通）。 */
+var SUPABASE_URL = '';   // 例：https://abcdefghij.supabase.co
+var SUPABASE_KEY = '';   // 例：eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+function cloudOn(){ return !!(SUPABASE_URL && SUPABASE_KEY); }
+
+function emptySpeakers(){
+  return [{name:'',content:''},{name:'',content:''},{name:'',content:''},{name:'',content:''},{name:'',content:''},{name:'',content:''}];
+}
+function newMeeting(){
+  return {
+    id: 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2,6),
+    types: [], date:'', dateStart:'', dateEnd:'', location:'', locManual:false,
+    host:'', recorder:'', liexi:'',
+    people: [],          // {name, attend, reasons, reason}
+    agenda: [],          // {text, done}
+    groupTopics: [],     // {text, done} 小组议题（显示于内容记录）
+    summary:'',
+    speakers: emptySpeakers(),
+    createdAt: Date.now()
+  };
+}
+
+function normalize(d){
+  if(!d || typeof d !== 'object') d = {};
+  d.meetings = Array.isArray(d.meetings) ? d.meetings : [];
+  d.meetings.forEach(function(m){
+    if(!m || typeof m !== 'object') return;
+    m.agenda = m.agenda || [];
+    m.groupTopics = m.groupTopics || [];
+    if(!Array.isArray(m.speakers) || m.speakers.length !== 6) m.speakers = emptySpeakers();
+    // 旧版本字段迁移
+    if((m.topic || m.topicCustom) && !m.agenda.length){
+      m.agenda = [{text: m.topic || m.topicCustom, done: true}];
+    }
+    m.types = Array.isArray(m.types) ? m.types : (m.type ? [m.type] : []);
+    m.locManual = !!m.locManual || (!!m.location && LOCATIONS.indexOf(m.location) < 0);
+    m.dateStart = m.dateStart || '';
+    m.dateEnd = m.dateEnd || '';
+    (m.people||[]).forEach(function(p){
+      if(!Array.isArray(p.reasons)) p.reasons = [];
+      if(typeof p.reason !== 'string') p.reason = '';
+    });
+  });
+  return d;
+}
+
+function loadLocal(){
+  try{ var s = localStorage.getItem(STORE_KEY); if(s) return normalize(JSON.parse(s)); }catch(e){}
+  return normalize({meetings:[]});
+}
+
+var data = normalize({meetings:[]});
+var curId = null;
+
+function save(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(data)); }catch(e){}
+  if(cloudOn() && _ready) scheduleCloudPush();
+}
+function current(){ for(var i=0;i<data.meetings.length;i++) if(data.meetings[i].id===curId) return data.meetings[i]; return null; }
+
+/* ---- 云端读写（Supabase REST 接口，无需额外 SDK）---- */
+var _ready = false;   // 云端初始拉取完成前不推送，避免覆盖
+var _pushTimer = null;
+function scheduleCloudPush(){
+  clearTimeout(_pushTimer);
+  _pushTimer = setTimeout(pushCloud, 500);
+}
+async function pushCloud(){
+  try{
+    await fetch(SUPABASE_URL + '/rest/v1/app_state', {
+      method: 'POST',
+      headers: {
+        'apikey': SUPABASE_KEY,
+        'Authorization': 'Bearer ' + SUPABASE_KEY,
+        'Content-Type': 'application/json',
+        'Prefer': 'resolution=merge-duplicates,return=minimal'
+      },
+      body: JSON.stringify([{ id: 1, data: data }])
+    });
+  }catch(e){ console.warn('云端保存失败', e); }
+}
+async function pullCloud(){
+  var r = await fetch(SUPABASE_URL + '/rest/v1/app_state?id=eq.1&select=data', {
+    headers: { 'apikey': SUPABASE_KEY, 'Authorization': 'Bearer ' + SUPABASE_KEY }
+  });
+  if(!r.ok) throw new Error('read ' + r.status);
+  var rows = await r.json();
+  return (rows && rows[0]) ? rows[0].data : null;
+}
+async function bootstrap(){
+  data = loadLocal();
+  renderHome();
+  if(cloudOn()){
+    try{
+      var remote = await pullCloud();
+      if(remote){
+        data = normalize(remote);
+        localStorage.setItem(STORE_KEY, JSON.stringify(data));
+        renderHome();
+      }
+    }catch(e){ console.warn('云端读取失败', e); }
+  }
+  _ready = true;
+}
+
+function esc(s){
+  return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});
+}
+
+/* ================= 工具 ================= */
+function toast(msg){
+  var t=document.getElementById('toast'); t.textContent=msg; t.classList.add('on');
+  clearTimeout(t._h); t._h=setTimeout(function(){t.classList.remove('on');},2000);
+}
+
+/* ================= 首页 ================= */
+function renderHome(){
+  document.getElementById('sub').innerHTML = '共 <b>' + data.meetings.length + '</b> 次会议记录 · 点击卡片可编辑';
+  var el = document.getElementById('list');
+  if(!data.meetings.length){
+    el.innerHTML = '<div class="empty">还没有会议记录<br>点击右下角 <b>＋</b> 添加第一场会议</div>';
+    return;
+  }
+  el.innerHTML = data.meetings.slice().reverse().map(function(m){
+    var stats = statsOf(m);
+    var topic = agendaText(m);
+    var when = fmtDate(m);
+    return '<article class="card" data-id="'+esc(m.id)+'">'+
+      '<div class="row1"><h3 class="tt">'+esc(typeText(m))+'</h3>'+
+      '<span class="bdg">'+stats.attend+' 人实到</span></div>'+
+      '<p class="meta">'+(when?'<b>'+esc(when)+'</b> · ':'')+esc(m.location||'未定地点')+'</p>'+
+      '<p class="meta" style="margin-top:2px">议题：'+esc(topic||'（未填写）')+'</p>'+
+    '</article>';
+  }).join('');
+}
+
+function fmtDate(m){
+  if(!m.date) return '';
+  var p = m.date.split('-');
+  if(p.length===3) return p[0]+'年'+p[1]+'月'+p[2]+'日';
+  return m.date;
+}
+
+/* ================= 编辑器 ================= */
+function openHome(){
+  curId = null;
+  document.getElementById('editor').classList.remove('on');
+  document.getElementById('home').style.display='block';
+  document.getElementById('fab').style.display='block';
+  renderHome();
+  window.scrollTo({top:0});
+}
+
+function openEditor(id){
+  curId = id;
+  document.getElementById('home').style.display='none';
+  document.getElementById('fab').style.display='none';
+  document.getElementById('editor').classList.add('on');
+  renderEditor();
+  window.scrollTo({top:0});
+}
+
+function addMeeting(){
+  var m = newMeeting();
+  data.meetings.push(m); save();
+  openEditor(m.id);
+}
+
+function deleteMeeting(){
+  var m = current(); if(!m) return;
+  if(!confirm('确定删除该会议记录？此操作不可恢复。')) return;
+  data.meetings = data.meetings.filter(function(x){return x.id!==m.id;});
+  save(); openHome();
+}
+
+/* ================= 字段更新 ================= */
+function setField(k,v){ var m=current(); if(!m) return; m[k]=v; save(); renderPreview(); }
+
+function toggleType(t){
+  var m=current(); if(!m) return;
+  var i = m.types.indexOf(t);
+  if(i>=0) m.types.splice(i,1); else m.types.push(t);
+  save(); renderTypeGrid(); renderPreview();
+}
+
+function typeText(m){
+  return (m.types && m.types.length) ? m.types.join('、') : '未选类型';
+}
+
+/* 会议地点 */
+function setLocation(v){
+  var m=current(); if(!m) return;
+  if(v==='__manual__'){
+    m.locManual = true; m.location='';
+    save(); renderLocGrid(); renderPreview();
+    var inp=document.getElementById('f-loc'); inp.style.display='block'; inp.value=''; inp.focus();
+  } else {
+    m.locManual = false; m.location = v;
+    save(); renderLocGrid(); renderPreview();
+  }
+}
+function setLocationManual(v){ var m=current(); if(!m) return; m.location=v; save(); renderPreview(); }
+
+function renderLocGrid(){
+  var m=current(); if(!m) return;
+  var manual = m.locManual || (m.location && LOCATIONS.indexOf(m.location)<0);
+  var html = LOCATIONS.map(function(l){
+    return '<div class="typeopt'+((!manual && m.location===l)?' on':'')+'" onclick="setLocation(\''+l+'\')">'+l+'</div>';
+  }).join('');
+  html += '<div class="typeopt'+(manual?' on':'')+'" onclick="setLocation(\'__manual__\')">✎ 手动输入</div>';
+  document.getElementById('locgrid').innerHTML = html;
+  var inp = document.getElementById('f-loc');
+  inp.style.display = manual ? 'block' : 'none';
+  if(manual) inp.value = m.location || '';
+}
+
+/* ================= 参会人员 ================= */
+function personLeave(p){
+  return !p.attend && (p.leave || (p.reasons && p.reasons.length>0) || (p.reason && p.reason.trim()));
+}
+function reasonText(p){
+  var parts = (p.reasons||[]).slice();
+  if(p.reason && p.reason.trim()) parts.push(p.reason.trim());
+  if(!parts.length && p.leave) parts.push('请假');
+  return parts.join('、');
+}
+function statsOf(m){
+  var total = m.people.length;
+  var attend = 0, leave = 0, absent = 0;
+  m.people.forEach(function(p){ if(p.attend) attend++; else if(personLeave(p)) leave++; else absent++; });
+  return {total:total, attend:attend, leave:leave, absent:absent};
+}
+
+function attendedNames(m){
+  return m.people.filter(function(p){return p.attend;}).map(function(p){return p.name;});
+}
+
+function addPerson(){
+  var inp = document.getElementById('pname');
+  var raw = inp.value.trim();
+  if(!raw){ toast('请输入姓名'); return; }
+  var m=current(); if(!m) return;
+  // 批量添加：支持 顿号/逗号/分号/空格/换行 分隔，一次粘贴多人
+  var names = raw.split(/[、，,;；\s]+/).filter(function(s){return s;});
+  var added = 0;
+  names.forEach(function(n){
+    if(m.people.some(function(p){return p.name===n;})) return;
+    m.people.push({name:n, attend:true, reasons:[], reason:''}); added++;
+  });
+  inp.value=''; save();
+  renderPeople(); updateStats(); renderPreview(); autoGenIfEmpty();
+  toast(added ? '已添加 '+added+' 人' : '已全部存在');
+}
+
+function delPerson(i){ var m=current(); if(!m) return; m.people.splice(i,1); save(); renderPeople(); updateStats(); renderPreview(); }
+
+function setAttend(i,on){
+  var m=current(); if(!m) return;
+  m.people[i].attend = on;
+  if(on) m.people[i].leave = false;
+  save(); renderPeople(); updateStats(); renderPreview();
+}
+function setReason(i,v){ var m=current(); if(!m) return; m.people[i].reason = v; save(); updateStats(); renderPreview(); }
+function toggleReason(i,r,on){
+  var m=current(); if(!m) return;
+  var p=m.people[i];
+  if(!p.reasons) p.reasons=[];
+  var idx=p.reasons.indexOf(r);
+  if(on && idx<0) p.reasons.push(r);
+  if(!on && idx>=0) p.reasons.splice(idx,1);
+  save(); updateStats(); renderPreview();
+}
+
+function renderPeople(){
+  var m=current(); if(!m) return;
+  var el = document.getElementById('plist');
+  if(!m.people.length){ el.innerHTML='<div class="empty" style="padding:22px">暂无人员，请导入 Excel、小组勾选或手动添加</div>'; return; }
+  el.innerHTML = m.people.map(function(p,i){
+    var html = '<div class="pitem pitem-multi"><div class="pitem-row">'+
+      '<input type="checkbox" '+(p.attend?'checked':'')+' onchange="setAttend('+i+',this.checked)">'+
+      '<div class="nm '+(p.attend?'':'abs')+'">'+esc(p.name)+'</div>'+
+      '<button class="x" onclick="delPerson('+i+')">×</button>'+
+      '</div>';
+    if(!p.attend){
+      html += '<div class="leave-row">请假原因：'+
+        LEAVE_REASONS.map(function(r){
+          var on = (p.reasons||[]).indexOf(r)>=0;
+          return '<label class="lchk"><input type="checkbox" '+(on?'checked':'')+' onchange="toggleReason('+i+',\''+r+'\',this.checked)">'+r+'</label>';
+        }).join('')+
+        '<input class="rs" placeholder="其它原因" value="'+esc(p.reason||'')+'" oninput="setReason('+i+',this.value)">'+
+        '</div>';
+    }
+    return html+'</div>';
+  }).join('');
+}
+
+function updateStats(){
+  var m=current(); if(!m) return;
+  var s=statsOf(m);
+  document.getElementById('stats').innerHTML =
+    '应到 <b>'+s.total+'</b> 人 · 实到 <b>'+s.attend+'</b> 人 · 请假 <b>'+s.leave+'</b> 人 · 缺席 <b>'+s.absent+'</b> 人';
+}
+
+function importExcel(file){
+  if(!file){ return; }
+  if(!window.XLSX){ toast('Excel 解析库未加载，请联网后重试'); return; }
+  var reader = new FileReader();
+  reader.onload = function(e){
+    try{
+      var wb = XLSX.read(new Uint8Array(e.target.result), {type:'array'});
+      var ws = wb.Sheets[wb.SheetNames[0]];
+      var rows = XLSX.utils.sheet_to_json(ws, {header:1, defval:''});
+
+      // 1. 定位「姓名」列（只认这一列，避免把性别/部门/电话等其它列也当成人名）
+      var nameCol = -1, headerRow = -1;
+      rows.forEach(function(r, ri){
+        if(!r) return;
+        for(var ci=0; ci<r.length; ci++){
+          var s = String(r[ci]==null?'':r[ci]).trim();
+          if(s && /姓名|名字|人员|name/i.test(s) && nameCol < 0){ nameCol = ci; headerRow = ri; break; }
+        }
+      });
+
+      var seen = {}; var names = [];
+      if(nameCol >= 0){
+        // 只提取「姓名」列（跳过表头行）
+        for(var i=0; i<rows.length; i++){
+          if(i === headerRow) continue;
+          var v = String((rows[i] && rows[i][nameCol]) || '').trim();
+          if(v && !/^\d+$/.test(v) && !seen[v]){ seen[v]=1; names.push(v); }
+        }
+      } else {
+        // 没有「姓名」表头：退化为只取第一列
+        rows.forEach(function(r, ri){
+          if(!r) return;
+          var v = String(r[0]==null?'':r[0]).trim();
+          if(!v || /^\d+$/.test(v)) return;
+          if(ri===0 && /姓名|名字|名称|序号|学号|工号|名单|人员|name/i.test(v)) return;
+          if(!seen[v]){ seen[v]=1; names.push(v); }
+        });
+      }
+      if(!names.length){ toast('未读取到有效名单，请确认表里有「姓名」列或名单在第一列'); return; }
+      var m=current(); if(!m) return;
+      var added=0;
+      names.forEach(function(n){
+        var dup = m.people.some(function(p){return p.name===n;});
+        if(!dup){ m.people.push({name:n, attend:true, reasons:[], reason:''}); added++; }
+      });
+      save(); renderPeople(); updateStats(); renderPreview(); autoGenIfEmpty();
+      toast('成功导入 '+added+' 人'+(added<names.length?'（'+ (names.length-added) +' 人已存在）':''));
+    }catch(err){ toast('解析失败：'+err.message); }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+/* ================= 小组导入（党支部） ================= */
+var groupOpen = -1;
+var groupChecked = {};
+function toggleGroup(gi){ groupOpen = (groupOpen===gi)?-1:gi; renderGroups(); }
+function toggleGroupMember(gi,nm,on){ if(!groupChecked[gi]) groupChecked[gi]={}; groupChecked[gi][nm]=on; }
+function selectAllGroup(gi,on){
+  if(!groupChecked[gi]) groupChecked[gi]={};
+  GROUPS[gi].members.forEach(function(nm){ groupChecked[gi][nm]=on; });
+  renderGroups();
+}
+function addGroupChecked(gi){
+  var m=current(); if(!m) return;
+  var sel = GROUPS[gi].members.filter(function(nm){ return groupChecked[gi] && groupChecked[gi][nm]; });
+  if(!sel.length){ toast('请先勾选人员'); return; }
+  var added=0;
+  sel.forEach(function(nm){
+    if(m.people.some(function(p){return p.name===nm;})) return;
+    m.people.push({name:nm, attend:true, reasons:[], reason:''}); added++;
+  });
+  save(); renderPeople(); updateStats(); renderPreview(); autoGenIfEmpty();
+  toast('已添加 '+added+' 人'+(added<sel.length?'（'+(sel.length-added)+' 人已存在）':''));
+}
+function renderGroups(){
+  var el=document.getElementById('grouplist');
+  el.innerHTML = GROUPS.map(function(g,gi){
+    var open = (groupOpen===gi);
+    var members = g.members.map(function(nm){
+      var checked = groupChecked[gi] && groupChecked[gi][nm];
+      return '<div class="pitem"><input type="checkbox" '+(checked?'checked':'')+' onchange="toggleGroupMember('+gi+',\''+esc(nm)+'\',this.checked)">'+
+        '<div class="nm">'+esc(nm)+'</div></div>';
+    }).join('');
+    return '<div class="groupcard">'+
+      '<div class="ghead" onclick="toggleGroup('+gi+')"><span>'+esc(g.name)+'</span><span class="gcnt">'+g.members.length+' 人</span><span class="garrow">'+(open?'▾':'▸')+'</span></div>'+
+      (open ? '<div class="gbody"><div class="gbar">'+
+        '<button class="btn" onclick="selectAllGroup('+gi+',true)">全选</button>'+
+        '<button class="btn" onclick="selectAllGroup('+gi+',false)">清空</button>'+
+        '<button class="btn primary" onclick="addGroupChecked('+gi+')">添加所选</button>'+
+        '</div>'+members+'</div>' : '')+
+    '</div>';
+  }).join('');
+}
+
+/* ================= 会议议题（文档提取） ================= */
+function extractTopics(text){
+  var lines = String(text||'').split(/\r?\n/);
+  var out = [], seen = {};
+  var re = /^[\s　]*(?:[•●▪◆·*\-–—]|(?:[（(]?[0-9一二三四五六七八九十百]+[）)])|[0-9一二三四五六七八九十百]+[、.．])[\s　]*/;
+  lines.forEach(function(line){
+    var t = line.trim();
+    if(!t || t.length < 2 || t.length > 80) return;
+    if(!re.test(t)) return;
+    var clean = t.replace(re,'').trim();
+    if(!clean || clean.length > 80) return;
+    if(seen[clean]) return; seen[clean]=1;
+    out.push({text: clean, done:false});
+  });
+  // 未识别到编号/符号行时，回退：全部非空短行
+  if(!out.length){
+    lines.forEach(function(line){
+      var t = line.trim();
+      if(!t || t.length < 2 || t.length > 80) return;
+      if(seen[t]) return; seen[t]=1;
+      out.push({text:t, done:false});
+    });
+  }
+  return out;
+}
+
+function uploadAgenda(file){
+  if(!file) return;
+  var name = (file.name||'').toLowerCase();
+  if(name.endsWith('.docx')){
+    if(!window.mammoth){ toast('DOCX 解析库未加载，请联网后重试，或改用 .txt'); return; }
+    var r = new FileReader();
+    r.onload = function(e){
+      mammoth.extractRawText({arrayBuffer: e.target.result}).then(function(res){
+        fillAgenda(res.value);
+      }).catch(function(err){ toast('解析失败：'+err.message); });
+    };
+    r.readAsArrayBuffer(file);
+  } else if(name.endsWith('.doc')){
+    toast('暂不支持旧版 .doc，请另存为 .docx 或 .txt');
+  } else {
+    // .txt / .md 或其它，按文本读取
+    var r2 = new FileReader();
+    r2.onload = function(e){ fillAgenda(String(e.target.result)); };
+    r2.readAsText(file, 'utf-8');
+  }
+}
+
+function fillAgenda(text){
+  var m=current(); if(!m) return;
+  var topics = extractTopics(text);
+  var range = extractDateRange(text);
+  var added = 0;
+  topics.forEach(function(t){
+    if(!m.agenda.some(function(a){return a.text===t.text;})){ m.agenda.push({text:t.text, done:false}); added++; }
+  });
+  var rangeSet = false;
+  if(range){
+    m.dateStart = range.start; m.dateEnd = range.end; rangeSet = true;
+  }
+  save(); renderAgenda(); renderDateRange(); renderPreview();
+  var msgs = [];
+  if(added) msgs.push('提取 '+added+' 个议题');
+  if(rangeSet) msgs.push('识别时间区间 ' + fmtYmd(range.start) + ' 至 ' + fmtYmd(range.end));
+  toast(msgs.length ? msgs.join('；') : '未识别到内容，请手动填写');
+}
+
+/* 从文档文本中识别日期区间（如 2026年12月1日至12月31日 / 12.1-12.31 / 12月1日至31日） */
+function extractDateRange(text){
+  var t = String(text||'');
+  var items = [];
+  var re = /(\d{4})[年.\/\-](\d{1,2})[月.\/\-](\d{1,2})日?|(\d{1,2})[月.\/\-](\d{1,2})日?/g;
+  var m;
+  while((m = re.exec(t))){
+    var it = m[1]
+      ? {y:parseInt(m[1],10), mo:parseInt(m[2],10), d:parseInt(m[3],10)}
+      : {y:null, mo:parseInt(m[4],10), d:parseInt(m[5],10)};
+    if(it.mo<1||it.mo>12||it.d<1||it.d>31) continue;
+    items.push(it);
+  }
+  if(!items.length) return null;
+  var hasRange = /至|到|~|～|—|–|－|-/.test(t);
+  if(!hasRange && items.length < 2) return null;
+  var refYear = null;
+  items.forEach(function(it){ if(it.y) refYear = it.y; });
+  if(!refYear) refYear = new Date().getFullYear();
+
+  var start = items[0];
+  var sy = start.y || refYear;
+  var end = items[items.length-1];
+  var ey = end.y || refYear;
+
+  // 处理「至31日」「-31日」这种省略了「月」的结尾：沿用起点的年、月
+  var dayEnd = /[至到~～—–－-]\s*(\d{1,2})日/.exec(t);
+  if(dayEnd){
+    var dd = parseInt(dayEnd[1],10);
+    if(dd >= 1 && dd <= 31){ end = {y:sy, mo:start.mo, d:dd}; ey = sy; }
+  }
+
+  var sd = new Date(sy, start.mo-1, start.d);
+  var ed = new Date(ey, end.mo-1, end.d);
+  if(isNaN(sd.getTime()) || isNaN(ed.getTime())) return null;
+  if(sd.getTime() > ed.getTime()){ var tmp=sd; sd=ed; ed=tmp; }
+  return {start: ymd(sd), end: ymd(ed)};
+}
+function pad2(n){ return (n<10?'0':'')+n; }
+function ymd(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate()); }
+function fmtYmd(s){
+  if(!s) return '';
+  var p = s.split('-');
+  if(p.length===3) return p[0]+'年'+parseInt(p[1],10)+'月'+parseInt(p[2],10)+'日';
+  return s;
+}
+
+function renderDateRange(){
+  var m=current(); if(!m) return;
+  var inp = document.getElementById('f-date');
+  var hint = document.getElementById('date-range-hint');
+  var start = m.dateStart || '';
+  var end = m.dateEnd || '';
+  if(inp){
+    if(start && end && start < end){
+      // 真正的区间：锁定到该范围，可从中选具体日期
+      inp.min = start; inp.max = end;
+      if(m.date && (m.date < start || m.date > end)){ m.date=''; inp.value=''; save(); }
+    } else {
+      // 单一天或无区间：不锁定，可自由选择
+      inp.min = ''; inp.max = '';
+      if(start && !m.date){ m.date = start; inp.value = start; save(); }
+    }
+  }
+  if(hint){
+    hint.innerHTML = (start && end)
+      ? '时间区间：<b>'+fmtYmd(start)+' 至 '+fmtYmd(end)+'</b>'+(start<end?'（可从区间中选择具体日期）':'')
+      : '';
+  }
+}
+
+function addAgenda(){
+  var inp = document.getElementById('aname'); var t = inp.value.trim();
+  if(!t){ toast('请输入议题'); return; }
+  var m=current(); if(!m) return;
+  if(m.agenda.some(function(a){return a.text===t;})){ inp.value=''; toast('该议题已存在'); return; }
+  m.agenda.push({text:t, done:true});   // 手动添加默认视为已进行
+  inp.value=''; save(); renderAgenda(); renderPreview();
+}
+
+function setAgendaDone(i,on){ var m=current(); if(!m) return; m.agenda[i].done = on; save(); renderAgenda(); renderPreview(); }
+function delAgenda(i){ var m=current(); if(!m) return; m.agenda.splice(i,1); save(); renderAgenda(); renderPreview(); }
+
+function renderAgenda(){
+  var m=current(); if(!m) return;
+  var el = document.getElementById('agendalist');
+  if(!m.agenda.length){
+    el.innerHTML='<div class="hint" style="padding:6px 4px">尚未上传议题文档，或点击上方手动添加</div>';
+  } else {
+    el.innerHTML = m.agenda.map(function(a,i){
+      return '<div class="pitem">'+
+        '<input type="checkbox" '+(a.done?'checked':'')+' onchange="setAgendaDone('+i+',this.checked)">'+
+        '<div class="nm '+(a.done?'':'abs')+'">'+esc(a.text)+'</div>'+
+        '<button class="x" onclick="delAgenda('+i+')">×</button>'+
+      '</div>';
+    }).join('');
+  }
+  var done = m.agenda.filter(function(a){return a.done;}).length;
+  document.getElementById('agenda-stat').innerHTML = m.agenda.length ? ('已勾选 <b>'+done+'</b> / '+m.agenda.length+' 个议题') : '';
+}
+
+function agendaText(m){
+  return m.agenda.filter(function(a){return a.done;}).map(function(a){return a.text;}).join('、');
+}
+
+/* ================= 小组议题（显示于内容记录） ================= */
+function addGroupAgenda(){
+  var inp = document.getElementById('ganame'); var t = inp.value.trim();
+  if(!t){ toast('请输入小组议题'); return; }
+  var m=current(); if(!m) return;
+  if(m.groupTopics.some(function(a){return a.text===t;})){ inp.value=''; toast('该议题已存在'); return; }
+  m.groupTopics.push({text:t, done:true});   // 手动添加默认视为已进行
+  inp.value=''; save(); renderGroupAgenda(); renderPreview();
+}
+function setGroupAgendaDone(i,on){ var m=current(); if(!m) return; m.groupTopics[i].done = on; save(); renderGroupAgenda(); renderPreview(); }
+function delGroupAgenda(i){ var m=current(); if(!m) return; m.groupTopics.splice(i,1); save(); renderGroupAgenda(); renderPreview(); }
+function renderGroupAgenda(){
+  var m=current(); if(!m) return;
+  var el = document.getElementById('groupagendalist');
+  if(!m.groupTopics.length){
+    el.innerHTML='<div class="hint" style="padding:6px 4px">尚未上传文档，或点击上方手动添加</div>';
+  } else {
+    el.innerHTML = m.groupTopics.map(function(a,i){
+      return '<div class="pitem">'+
+        '<input type="checkbox" '+(a.done?'checked':'')+' onchange="setGroupAgendaDone('+i+',this.checked)">'+
+        '<div class="nm '+(a.done?'':'abs')+'">'+esc(a.text)+'</div>'+
+        '<button class="x" onclick="delGroupAgenda('+i+')">×</button>'+
+      '</div>';
+    }).join('');
+  }
+  var done = m.groupTopics.filter(function(a){return a.done;}).length;
+  document.getElementById('groupagenda-stat').innerHTML = m.groupTopics.length ? ('已勾选 <b>'+done+'</b> / '+m.groupTopics.length+' 个小组议题') : '';
+}
+function uploadGroupAgenda(file){
+  if(!file) return;
+  var name = (file.name||'').toLowerCase();
+  if(name.endsWith('.docx')){
+    if(!window.mammoth){ toast('DOCX 解析库未加载，请联网后重试，或改用 .txt'); return; }
+    var r = new FileReader();
+    r.onload = function(e){
+      mammoth.extractRawText({arrayBuffer: e.target.result}).then(function(res){
+        fillGroupAgenda(res.value);
+      }).catch(function(err){ toast('解析失败：'+err.message); });
+    };
+    r.readAsArrayBuffer(file);
+  } else if(name.endsWith('.doc')){
+    toast('暂不支持旧版 .doc，请另存为 .docx 或 .txt');
+  } else {
+    var r2 = new FileReader();
+    r2.onload = function(e){ fillGroupAgenda(String(e.target.result)); };
+    r2.readAsText(file, 'utf-8');
+  }
+}
+function fillGroupAgenda(text){
+  var m=current(); if(!m) return;
+  var topics = extractTopics(text);
+  var added = 0;
+  topics.forEach(function(t){
+    if(!m.groupTopics.some(function(a){return a.text===t.text;})){ m.groupTopics.push({text:t.text, done:false}); added++; }
+  });
+  save(); renderGroupAgenda(); renderPreview();
+  toast(added ? '提取 '+added+' 个小组议题' : '未识别到内容，请手动填写');
+}
+
+/* ================= 内容记录（随机6人） ================= */
+function genContent(topic){
+  var t = topic ? '「'+topic+'」' : '本次会议议题';
+  var opens = [
+    '通过围绕'+t+'的学习，我深受启发。',
+    '围绕'+t+'，我进行了认真学习和深入思考。',
+    '就'+t+'，我结合自身实际进行了交流，体会很深。',
+    '围绕'+t+'这一主题，我认真进行了学习，收获很大。',
+    '结合'+t+'，我联系自身工作实际谈几点体会。',
+    '通过学习'+t+'，我进一步深化了认识，明确了方向。',
+    '围绕'+t+'，我进行了深入交流研讨，感触颇深。'
+  ];
+  var bodies = [
+    '深刻认识到，必须把理论学习与工作实践紧密结合，做到学以致用、知行合一。',
+    '进一步增强了责任意识和使命担当，明确了今后的努力方向。',
+    '对照自身查找了差距和不足，明确了改进提高的具体措施。',
+    '认识到只有不断加强学习、提升本领，才能更好地履行职责、发挥作用。',
+    '深刻体会到，要始终坚定理想信念，站稳立场、砥砺前行。',
+    '感受到加强自我修养、严守纪律规矩的重要性和紧迫性。',
+    '深刻认识到，要把讲政治的要求落实到具体工作中，不断提高政治判断力、政治领悟力、政治执行力。',
+    '进一步增强了纪律意识和规矩意识，做到心有所畏、言有所戒、行有所止。',
+    '认识到要密切联系群众，倾听群众呼声，切实解决群众急难愁盼问题。',
+    '体会到要勇于担当作为，在急难险重任务中冲锋在前、攻坚克难。',
+    '深刻感悟到要不断加强党性锻炼，永葆共产党员的先进性和纯洁性。',
+    '认识到要坚持问题导向，在整改落实中推动工作不断迈上新台阶。'
+  ];
+  var closes = [
+    '下一步，我将立足本职岗位，以实际行动践行学习成果。',
+    '今后我将继续加强学习，把思想认识转化为工作动力。',
+    '我将以此次学习为契机，进一步增强党性修养，充分发挥先锋模范作用。',
+    '今后我将以更高标准严格要求自己，努力在本职岗位上创造一流业绩。',
+    '我将把学习成果转化为干事创业的强大动力，为事业发展贡献更大力量。',
+    '我将继续发扬自我革命精神，不断改进作风、提升能力、担当作为。'
+  ];
+  function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+  var b1 = pick(bodies);
+  var b2 = pick(bodies);
+  while(b2===b1 && bodies.length>1){ b2 = pick(bodies); }
+  return pick(opens) + b1 + b2 + pick(closes);
+}
+
+function generateSpeakers(){
+  var m=current(); if(!m) return;
+  var names = attendedNames(m);
+  if(!names.length){ toast('请先在「参会人员」中添加/勾选人员'); return; }
+  var pool = names.slice();
+  var pick = [];
+  var n = Math.min(6, pool.length);
+  for(var i=0;i<n;i++){
+    var idx = Math.floor(Math.random()*pool.length);
+    pick.push(pool.splice(idx,1)[0]);
+  }
+  var topics = m.agenda.filter(function(a){return a.done;}).map(function(a){return a.text;});
+  for(var i=0;i<6;i++){
+    if(i < pick.length){
+      var topic = topics.length ? topics[i % topics.length] : '';
+      m.speakers[i] = {name: pick[i], content: genContent(topic)};
+    } else {
+      m.speakers[i] = {name:'', content:''};
+    }
+  }
+  save(); renderSpeakers(); renderPreview();
+  toast('已随机生成 '+pick.length+' 人的内容记录'+(pick.length<6?'（参会人数不足 6 人）':''));
+}
+
+function autoGenIfEmpty(){
+  var m=current(); if(!m) return;
+  var empty = m.speakers.every(function(s){return !s.name;});
+  if(empty && attendedNames(m).length) generateSpeakers();
+}
+
+function setSpeakerContent(i,v){ var m=current(); if(!m) return; m.speakers[i].content=v; save(); renderPreview(); }
+
+function renderSpeakers(){
+  var m=current(); if(!m) return;
+  var el = document.getElementById('spklist');
+  var any = m.speakers.some(function(s){return s.name;});
+  if(!any){ el.innerHTML='<div class="hint" style="padding:6px 4px">点击上方按钮，从参会人员中随机抽取 6 人生成内容记录</div>'; return; }
+  el.innerHTML = m.speakers.map(function(s,i){
+    if(!s.name) return '';
+    return '<div class="spk">'+
+      '<div class="spk-top"><span class="num">'+(i+1)+'</span><span class="spk-name">'+esc(s.name)+'</span></div>'+
+      '<textarea oninput="setSpeakerContent('+i+',this.value)">'+esc(s.content)+'</textarea>'+
+    '</div>';
+  }).join('');
+}
+
+/* ================= 类型 ================= */
+function renderTypeGrid(){
+  var m=current(); if(!m) return;
+  document.getElementById('typegrid').innerHTML = TYPES.map(function(t){
+    var on = m.types.indexOf(t)>=0;
+    return '<div class="typeopt'+(on?' on':'')+'" onclick="toggleType(\''+t+'\')">'+(on?'■ ':'□ ')+t+'</div>';
+  }).join('');
+}
+
+/* ================= 表格渲染 ================= */
+function checkedBoxes(){
+  var m=current(); if(!m) return '';
+  return TYPES.map(function(t){
+    var on = m.types.indexOf(t)>=0;
+    // 用 ■/□（GB2312 内有、宋体能正常显示），避免 ☑ 在宋体里字体回退造成乱显示
+    return '<span '+(on?'class="on"':'')+'>'+(on?'■':'□')+t+'</span>';
+  }).join('　');
+}
+
+function numCn(n){
+  var map = ['一','二','三','四','五','六','七','八','九','十'];
+  return map[n-1]||String(n);
+}
+
+function docTableHTML(){
+  var m=current(); if(!m) return '<div class="empty">暂无数据</div>';
+  var s = statsOf(m);
+
+  var absentList = m.people.filter(function(p){return !p.attend;})
+    .map(function(p){ var r = reasonText(p); return p.name + (r?'（'+r+'）':''); });
+  var absentText = absentList.length ? absentList.join('、') : '无';
+
+  // 参会人员名单（逐个列出）
+  var attendList = m.people.filter(function(p){return p.attend;}).map(function(p){return p.name;});
+
+  var liexi = m.liexi.trim();
+
+  // 会议议题：只输出勾选（已进行）的
+  var agendaDone = m.agenda.filter(function(a){return a.done;}).map(function(a){return a.text;});
+  var topicHtml = agendaDone.length
+    ? agendaDone.map(function(t,i){ return (i+1)+'. '+esc(t); }).join('<br>')
+    : '';
+
+  // 内容记录（拆成多行，分页时行不跨页、边框闭合）
+  var contentRows = [];
+  contentRows.push('<tr><td class="cndhdr" colspan="4">内　容　记　录</td></tr>');
+  if(m.summary && m.summary.trim()){
+    contentRows.push('<tr><td colspan="4" class="cnt"><div class="rec-summary">'+esc(m.summary)+'</div></td></tr>');
+  }
+  // 小组议题：显示在随机成员感受之前
+  var groupDone = m.groupTopics.filter(function(a){return a.done;}).map(function(a){return a.text;});
+  if(groupDone.length){
+    contentRows.push('<tr><td colspan="4" class="cnt"><div class="rec-grouptopic"><div class="rec-name">小组议题</div><div class="rec-body">'+groupDone.map(function(t,i){return (i+1)+'. '+esc(t);}).join('<br>')+'</div></div></td></tr>');
+  }
+  m.speakers.forEach(function(sp,i){
+    if(!sp.name) return;
+    contentRows.push('<tr><td colspan="4" class="cnt"><div class="rec-block"><div class="rec-name">（'+numCn(i+1)+'）'+esc(sp.name)+'</div><div class="rec-body">'+(sp.content?esc(sp.content):'（略）')+'</div></div></td></tr>');
+  });
+  if(contentRows.length === 1){
+    contentRows.push('<tr><td colspan="4" class="cnt">　</td></tr>');
+  }
+  // 党支部书记签字
+  contentRows.push('<tr><td colspan="4" class="cnt"><div class="rec-sign">党支部书记签字：<span class="sign-space">　　　　　　　</span></div></td></tr>');
+
+  var rows = [
+    '<tr><td class="lbl">会议类型</td><td colspan="3" class="rectype">'+checkedBoxes()+'</td></tr>',
+    '<tr><td class="lbl">时　间</td><td>'+esc(fmtDate(m)||'　')+'</td><td class="lbl">地　点</td><td>'+esc(m.location||'　')+'</td></tr>',
+    '<tr><td class="lbl">主持人</td><td>'+esc(m.host||'　')+'</td><td class="lbl">记录人</td><td>'+esc(m.recorder||'　')+'</td></tr>',
+    '<tr><td class="lbl">参会人员</td><td colspan="3">应到 '+s.total+' 人，实到 '+s.attend+' 人，请假 '+s.leave+' 人，缺席 '+s.absent+' 人'+(attendList.length ? '<br>'+esc(attendList.join('、')) : '')+'</td></tr>',
+    '<tr><td class="lbl">缺席人员</td><td colspan="3">'+esc(absentText)+'</td></tr>',
+    '<tr><td class="lbl">列席人员</td><td colspan="3">'+esc(liexi||'　')+'</td></tr>',
+    '<tr><td class="lbl">会议议题</td><td colspan="3" class="topiccell">'+(topicHtml||'　')+'</td></tr>'
+  ].concat(contentRows);
+  // 固定列宽，对齐 Word 模板（1555:2835:1559:3174 ≈ 17:31:17:35）
+  var cols = '<colgroup><col style="width:17%"><col style="width:31%"><col style="width:17%"><col style="width:35%"></colgroup>';
+  return '<table class="doc-table">'+cols+rows.join('')+'</table>';
+}
+
+function renderPreview(){
+  var m=current(); if(!m) return;
+  document.getElementById('preview').innerHTML = docTableHTML();
+  document.getElementById('ed-title').textContent = typeText(m) + ' · ' + (fmtDate(m)||'未定日期');
+}
+
+/* ================= 编辑器整体渲染 ================= */
+function renderEditor(){
+  var m=current(); if(!m) { openHome(); return; }
+  renderTypeGrid();
+  document.getElementById('f-date').value = m.date;
+  renderDateRange();
+  renderLocGrid();
+  document.getElementById('f-host').value = m.host;
+  document.getElementById('f-recorder').value = m.recorder;
+  document.getElementById('f-liexi').value = m.liexi;
+  document.getElementById('f-summary').value = m.summary;
+  renderPeople();
+  updateStats();
+  renderGroups();
+  renderAgenda();
+  renderGroupAgenda();
+  renderSpeakers();
+  renderPreview();
+}
+
+/* ================= 导出 ================= */
+function exportPDF(){
+  var m=current(); if(!m) return;
+  // 渲染到页面内的打印区，直接调用浏览器打印（不走弹窗，避免空白）
+  document.getElementById('print-area').innerHTML = '<div style="max-width:16.2cm;margin:0 auto">'+docTableHTML()+'</div>';
+  var prevTitle = document.title;
+  document.title = typeText(m) + '记录';
+  window.print();
+  document.title = prevTitle;
+}
+
+/* ================= 事件绑定 ================= */
+document.getElementById('fab').addEventListener('click', addMeeting);
+document.getElementById('back').addEventListener('click', openHome);
+document.getElementById('del').addEventListener('click', deleteMeeting);
+document.getElementById('list').addEventListener('click', function(e){
+  var c = e.target.closest('.card'); if(c) openEditor(c.getAttribute('data-id'));
+});
+
+/* 初始化 */
+bootstrap();
+</script>
+</body>
+</html>
